@@ -225,11 +225,21 @@ export function AddItemPage() {
             <ItemForm value={stage.values} onChange={(values) => setStage({ ...stage, values })} errors={errors} currency={me?.currency ?? '₹'} />
             {errors.form && <p role="alert" className="field-error mt-4">{errors.form}</p>}
             {Object.keys(errors).length > 0 && !errors.form && <p role="alert" className="field-error mt-4">Please fix the highlighted fields.</p>}
+            {me?.isDemo ? (
+              <div className="mt-6 rounded-xl bg-surface-2 p-3 text-sm">
+                <p className="text-muted">That's the full pipeline: in-browser cut-out, colour detection and AI tagging. The demo wardrobe is shared, so new items can't be saved here.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Link to="/signup" className="btn-primary">Create a free account</Link>
+                  <button className="btn-ghost" onClick={() => setStage({ kind: 'pick' })}>Try another photo</button>
+                </div>
+              </div>
+            ) : (
             <div className="mt-6 flex flex-wrap gap-2">
               <button className="btn-primary" disabled={saving} onClick={() => save(false)}>{saving ? 'Saving…' : 'Save to wardrobe'}</button>
               <button className="btn-ghost" disabled={saving} onClick={() => save(true)}>Save & add another</button>
               <button className="btn-ghost" disabled={saving} onClick={() => setStage({ kind: 'pick' })}>Discard</button>
             </div>
+            )}
           </div>
         </div>
       )}

@@ -57,6 +57,8 @@ export interface WearEntryDto {
   date: string;
   itemIds: string[];
   occasion?: Occasion;
+  /** Seeded demo history that visitors can't change. */
+  locked?: boolean;
   weather?: Partial<Pick<WeatherSnapshot, 'tempC' | 'feelsLikeC' | 'condition' | 'precipProb' | 'location'>>;
 }
 

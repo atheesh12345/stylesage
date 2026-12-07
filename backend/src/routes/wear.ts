@@ -6,14 +6,21 @@ import { HttpError, handler, parseBody } from '../lib/http.js';
 import { Item } from '../models/Item.js';
 import { User } from '../models/User.js';
 import { WearLog } from '../models/WearLog.js';
+import { isDemoUser } from '../lib/demo.js';
 
 const DAY = 86_400_000;
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 const shift = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 const utcToday = () => new Date().toISOString().slice(0, 10);
 
-function toDto(d: { date: string; itemIds: Iterable<unknown>; occasion?: string | null; weather?: object | null }): WearEntryDto {
-  return { date: d.date, itemIds: [...d.itemIds].map(String), occasion: (d.occasion ?? undefined) as WearEntryDto['occasion'], weather: d.weather ?? undefined };
+function toDto(d: { date: string; itemIds: Iterable<unknown>; occasion?: string | null; weather?: object | null; demoAdded?: boolean | null }, demo = false): WearEntryDto {
+  return {
+    date: d.date,
+    itemIds: [...d.itemIds].map(String),
+    occasion: (d.occasion ?? undefined) as WearEntryDto['occasion'],
+    weather: d.weather ?? undefined,
+    ...(demo && !d.demoAdded ? { locked: true } : {}),
+  };
 }
 
 export function wearRouter(auth: RequestHandler): Router {
@@ -35,8 +42,11 @@ export function wearRouter(auth: RequestHandler): Router {
       const q = z.object({ from: dateSchema, to: dateSchema }).safeParse(req.query);
       if (!q.success) throw new HttpError(400, 'from and to (YYYY-MM-DD) are required');
       if (q.data.to < q.data.from || dayDiff(q.data.from, q.data.to) > 62) throw new HttpError(400, 'Range must be 0–62 days');
-      const rows = await WearLog.find({ userId: req.userId, date: { $gte: q.data.from, $lte: q.data.to } }).sort({ date: 1 }).lean();
-      res.json({ entries: rows.map(toDto) });
+      const [rows, demo] = await Promise.all([
+        WearLog.find({ userId: req.userId, date: { $gte: q.data.from, $lte: q.data.to } }).sort({ date: 1 }).lean(),
+        isDemoUser(req.userId!),
+      ]);
+      res.json({ entries: rows.map((r) => toDto(r, demo)) });
     }),
   );
 

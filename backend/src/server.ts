@@ -1,9 +1,15 @@
 import { loadConfig } from './config.js';
 import { connectDb, disconnectDb } from './db.js';
 import { createApp } from './app.js';
+import { resetDemo } from './demo/seed.js';
 
 const config = loadConfig();
 const dbKind = await connectDb(config.MONGODB_URI);
+if (config.DEMO_MODE) {
+  const t0 = Date.now();
+  await resetDemo();
+  console.log(`Demo wardrobe seeded in ${Date.now() - t0} ms`);
+}
 const app = createApp(config);
 
 const server = app.listen(config.PORT, () => {

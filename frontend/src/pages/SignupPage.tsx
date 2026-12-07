@@ -5,6 +5,7 @@ import { useSignup } from '../api/auth';
 import { ApiError } from '../api/client';
 import { AuthShell } from '../components/AuthShell';
 import { BodyTypePicker } from '../components/BodyTypePicker';
+import { DemoButton } from '../components/DemoButton';
 import { serverFieldErrors, validate, type FieldErrors } from '../lib/forms';
 
 export function SignupPage() {
@@ -59,6 +60,7 @@ export function SignupPage() {
           {signup.isPending ? 'Creating account…' : 'Create account'}
         </button>
       </form>
+      <DemoButton />
       <p className="mt-5 text-center text-sm text-muted">
         Already have an account? <Link to="/login" className="font-semibold text-brand-600 dark:text-brand-400">Sign in</Link>
       </p>

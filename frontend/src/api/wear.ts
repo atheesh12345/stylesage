@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { StatsResponse, WearEntryDto, WearUpsert } from '@stylesage/shared';
 import { api } from './client';
-import { addDays, localDate, startOfWeek } from '../lib/dates';
+import { addDays, localDate } from '../lib/dates';
 
 export function useWearRange(from: string, to: string) {
   return useQuery({
@@ -11,10 +11,9 @@ export function useWearRange(from: string, to: string) {
   });
 }
 
-/** The Monday–Sunday week containing `date`. */
-export function useWearWeek(date: string) {
-  const from = startOfWeek(date);
-  return useWearRange(from, addDays(from, 6));
+/** The seven days ending on `end` (a rolling week, matching the default freshness window). */
+export function useWearWeek(end: string) {
+  return useWearRange(addDays(end, -6), end);
 }
 
 export function useStats() {

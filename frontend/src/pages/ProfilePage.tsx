@@ -53,7 +53,10 @@ export function ProfilePage() {
     setErrors(errors);
     if (!data) return;
     try {
-      await update.mutateAsync(data);
+      if (me?.isDemo) {
+        const { bodyType, heightPreset, buildPreset, freshnessDays } = data;
+        await update.mutateAsync({ bodyType, heightPreset, buildPreset, freshnessDays });
+      } else await update.mutateAsync(data);
       setSaved(true);
     } catch (err) {
       setErrors({ form: err instanceof ApiError ? err.message : 'Could not save' });
@@ -75,7 +78,7 @@ export function ProfilePage() {
       <form onSubmit={onSubmit} noValidate className="card mt-6 space-y-5 p-5 sm:p-6">
         <div>
           <label htmlFor="name" className="label">Name</label>
-          <input id="name" className="input" value={values.name} onChange={(e) => set('name', e.target.value)} />
+          <input id="name" className="input" value={values.name} disabled={me.isDemo} onChange={(e) => set('name', e.target.value)} />
           {errors.name && <p className="field-error">{errors.name}</p>}
         </div>
         <div>
@@ -97,14 +100,15 @@ export function ProfilePage() {
           </div>
           <div>
             <label htmlFor="currency" className="label">Currency</label>
-            <input id="currency" className="input" maxLength={4} value={values.currency} onChange={(e) => set('currency', e.target.value)} />
+            <input id="currency" className="input" maxLength={4} value={values.currency} disabled={me.isDemo} onChange={(e) => set('currency', e.target.value)} />
             {errors.currency && <p className="field-error">{errors.currency}</p>}
           </div>
         </div>
         <div>
           <label htmlFor="city" className="label">City for weather <span className="font-normal text-muted">(optional)</span></label>
-          <input id="city" className="input" placeholder="Leave empty to use your device location" value={values.city ?? ''}
+          <input id="city" className="input" placeholder="Leave empty to use your device location" value={values.city ?? ''} disabled={me.isDemo}
             onChange={(e) => set('city', e.target.value)} />
+          {me.isDemo && <p className="mt-1 text-xs text-muted">The demo profile is shared: only the avatar and preferences can be changed.</p>}
         </div>
         {errors.form && <p role="alert" className="field-error">{errors.form}</p>}
         <div className="flex items-center gap-3">

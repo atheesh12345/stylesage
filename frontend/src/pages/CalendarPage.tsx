@@ -6,7 +6,7 @@ import { useItems } from '../api/items';
 import { useDeleteWear, useLogWear, useStats, useWearWeek } from '../api/wear';
 import { Modal } from '../components/Modal';
 import { OutfitBuilder } from '../components/OutfitBuilder';
-import { addDays, formatDay, localDate, startOfWeek } from '../lib/dates';
+import { addDays, formatDay, localDate } from '../lib/dates';
 import { CATEGORY_LABEL, formatMoney } from '../lib/labels';
 
 function Thumb({ item, size = 'size-12' }: { item?: WardrobeItem; size?: string }) {
@@ -48,16 +48,16 @@ export function CalendarPage() {
   const { data: me } = useMe();
   const { data: items } = useItems();
   const today = localDate();
-  const [anchor, setAnchor] = useState(today);
-  const week = useWearWeek(anchor);
+  const [end, setEnd] = useState(today);
+  const week = useWearWeek(end);
   const stats = useStats();
   const log = useLogWear();
   const del = useDeleteWear();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState<WardrobeItem[]>([]);
   const byId = useMemo(() => new Map((items ?? []).map((i) => [i.id, i])), [items]);
-  const monday = startOfWeek(anchor);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const start = addDays(end, -6);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
   const entries = new Map((week.data?.entries ?? []).map((e) => [e.date, e]));
   const currency = me?.currency ?? '₹';
 
@@ -79,13 +79,13 @@ export function CalendarPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Calendar</h1>
-          <p className="mt-1 text-sm text-muted">What you wore this week. Recommendations avoid repeats for {me?.freshnessDays ?? 7} days.</p>
+          <p className="mt-1 text-sm text-muted">What you wore in the last seven days. Recommendations avoid repeats for {me?.freshnessDays ?? 7} days.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button className="btn-ghost size-10 p-0" aria-label="Previous week" onClick={() => setAnchor(addDays(monday, -7))}><ChevronLeft className="size-5" /></button>
-          <span className="min-w-40 text-center text-sm font-semibold">{formatDay(monday, { day: 'numeric', month: 'short' })} – {formatDay(addDays(monday, 6), { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-          <button className="btn-ghost size-10 p-0" aria-label="Next week" disabled={addDays(monday, 7) > today} onClick={() => setAnchor(addDays(monday, 7))}><ChevronRight className="size-5" /></button>
-          {startOfWeek(today) !== monday && <button className="btn-ghost py-2" onClick={() => setAnchor(today)}>This week</button>}
+          <button className="btn-ghost size-10 p-0" aria-label="Previous week" onClick={() => setEnd(addDays(end, -7))}><ChevronLeft className="size-5" /></button>
+          <span className="min-w-40 text-center text-sm font-semibold">{formatDay(start, { day: 'numeric', month: 'short' })} – {formatDay(end, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <button className="btn-ghost size-10 p-0" aria-label="Next week" disabled={end >= today} onClick={() => setEnd(addDays(end, 7) > today ? today : addDays(end, 7))}><ChevronRight className="size-5" /></button>
+          {end !== today && <button className="btn-ghost py-2" onClick={() => setEnd(today)}>Today</button>}
         </div>
       </div>
 
@@ -101,7 +101,8 @@ export function CalendarPage() {
                 <p className="text-lg font-bold leading-tight">{formatDay(d, { day: 'numeric' })}</p>
               </div>
               {e ? (
-                <button type="button" onClick={() => openDay(d)} className="flex min-w-0 flex-1 flex-col gap-2 text-left" aria-label={`Edit outfit for ${formatDay(d)}`}>
+                <button type="button" onClick={() => !e.locked && openDay(d)} className={`flex min-w-0 flex-1 flex-col gap-2 text-left ${e.locked ? 'cursor-default' : ''}`}
+                  aria-label={e.locked ? `Outfit for ${formatDay(d)} (demo history)` : `Edit outfit for ${formatDay(d)}`}>
                   <div className="flex flex-wrap gap-1.5">{pieces.map((p) => <Thumb key={p.id} item={p} />)}</div>
                   <div className="text-xs text-muted">
                     {e.occasion && <span className="mr-2 font-medium text-fg">{OCCASION_LABEL[e.occasion]}</span>}

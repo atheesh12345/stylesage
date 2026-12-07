@@ -27,6 +27,12 @@ const envSchema = z.object({
   CLOUDINARY_API_SECRET: optionalString,
   CLOUDINARY_FOLDER: z.string().default('stylesage'),
   MAX_ITEMS_PER_USER: z.coerce.number().default(300),
+
+  /** Public demo: seeds a shared, read-only demo wardrobe on boot and enables POST /api/auth/demo. */
+  DEMO_MODE: z
+    .string()
+    .optional()
+    .transform((v) => v === 'true' || v === '1'),
 });
 
 export type Config = z.infer<typeof envSchema>;

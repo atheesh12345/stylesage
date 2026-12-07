@@ -7,6 +7,7 @@ import { Item, toWardrobeItem } from '../models/Item.js';
 import { User } from '../models/User.js';
 import type { ImageStorage } from '../storage/index.js';
 import { wearStats } from '../services/wearStats.js';
+import { DEMO_SAVE_MESSAGE, forbidDemo } from '../lib/demo.js';
 
 export function itemsRouter(config: Config, auth: RequestHandler, storage: ImageStorage): Router {
   const router = Router();
@@ -26,16 +27,16 @@ export function itemsRouter(config: Config, auth: RequestHandler, storage: Image
   router.post(
     '/',
     handler(async (req, res) => {
-      const input = parseBody(itemCreateSchema, req.body);
       const userId = req.userId!;
+      await forbidDemo(userId, DEMO_SAVE_MESSAGE);
+      const input = parseBody(itemCreateSchema, req.body);
       if ((await Item.countDocuments({ userId })) >= config.MAX_ITEMS_PER_USER) {
         throw new HttpError(409, `Wardrobe limit reached (${config.MAX_ITEMS_PER_USER} items)`);
       }
       if (!(await storage.ownsImage(userId, input.imageUrl, input.imageKey))) {
         throw new HttpError(400, 'imageUrl must be an image you uploaded');
       }
-      const user = await User.findById(userId).select('isDemo');
-      const item = await Item.create({ ...input, userId, demoAdded: !!user?.isDemo });
+      const item = await Item.create({ ...input, userId });
       res.status(201).json({ item: toWardrobeItem(item) });
     }),
   );
@@ -45,6 +46,7 @@ export function itemsRouter(config: Config, auth: RequestHandler, storage: Image
     handler(async (req, res) => {
       const id = req.params.id;
       if (typeof id !== 'string' || !isValidObjectId(id)) throw new HttpError(404, 'Item not found');
+      await forbidDemo(req.userId!, 'Demo items are read-only. Create a free account to edit your own wardrobe.');
       const update = parseBody(itemUpdateSchema, req.body);
       const { price, ...rest } = update;
       const ops = price === null ? { $set: rest, $unset: { price: 1 } } : { $set: { ...rest, ...(price !== undefined ? { price } : {}) } };

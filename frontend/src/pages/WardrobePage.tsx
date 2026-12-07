@@ -146,7 +146,7 @@ export function WardrobePage() {
         )
       )}
 
-      <ItemSheet item={open} onClose={() => setOpenId(null)} currency={me?.currency ?? '₹'} />
+      <ItemSheet item={open} onClose={() => setOpenId(null)} currency={me?.currency ?? '₹'} readOnly={me?.isDemo} />
     </section>
   );
 }

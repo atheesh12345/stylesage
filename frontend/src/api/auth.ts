@@ -34,6 +34,23 @@ export function useSignup() {
   });
 }
 
+export function useDemoLogin() {
+  const setMe = useSetMe();
+  return useMutation({
+    mutationFn: () => api<{ user: PublicUser }>('/auth/demo', { method: 'POST' }),
+    onSuccess: ({ user }) => setMe(user),
+  });
+}
+
+/** Server capabilities (demo mode, AI, storage); also warms up a sleeping server early. */
+export function useHealth() {
+  return useQuery({
+    queryKey: ['health'],
+    queryFn: () => api<{ ok: boolean; demo: boolean; ai: string; storage: string }>('/health'),
+    staleTime: 10 * 60_000,
+  });
+}
+
 export function useLogout() {
   const qc = useQueryClient();
   return useMutation({

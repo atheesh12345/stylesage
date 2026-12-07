@@ -1,9 +1,9 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { CalendarDays, Shirt, Sparkles, UserRound } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
-import { useMe } from '../api/auth';
+import { useLogout, useMe } from '../api/auth';
 
 const NAV: { to: string; label: string; icon: ComponentType<{ className?: string }> }[] = [
   { to: '/', label: 'Wardrobe', icon: Shirt },
@@ -14,8 +14,19 @@ const NAV: { to: string; label: string; icon: ComponentType<{ className?: string
 
 export function Layout() {
   const { data: me } = useMe();
+  const logout = useLogout();
+  const navigate = useNavigate();
   return (
     <div className="min-h-dvh pb-20 md:pb-0">
+      {me?.isDemo && (
+        <div className="bg-brand-600 px-4 py-2 text-center text-xs text-white sm:text-sm">
+          You're exploring a shared demo wardrobe: look around freely; it resets regularly.{' '}
+          <button type="button" className="font-semibold underline underline-offset-2"
+            onClick={async () => { await logout.mutateAsync(); navigate('/signup'); }}>
+            Create your own
+          </button>
+        </div>
+      )}
       <header className="sticky top-0 z-30 border-b border-line bg-bg/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
           <Logo className="text-lg" />

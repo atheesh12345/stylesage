@@ -46,6 +46,7 @@ export function createApp(config: Config, deps: AppDeps = {}) {
       db: mongoose.connection.readyState === 1 ? 'up' : 'down',
       ai: ai ? ai.name : 'off',
       storage: storage.driver,
+      demo: !!config.DEMO_MODE,
       uptime: Math.round(process.uptime()),
     });
   });

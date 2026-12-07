@@ -3,6 +3,7 @@ import { isValidObjectId } from 'mongoose';
 import { HttpError, handler } from '../lib/http.js';
 import { Image } from '../models/Image.js';
 import type { ImageStorage } from '../storage/index.js';
+import { DEMO_SAVE_MESSAGE, forbidDemo } from '../lib/demo.js';
 
 const MAX_BYTES = 600 * 1024;
 
@@ -17,9 +18,14 @@ export function sniffImageType(buf: Buffer): 'image/png' | 'image/webp' | 'image
 export function imagesRouter(auth: RequestHandler, storage: ImageStorage): Router {
   const router = Router();
 
-  router.get('/upload-target', auth, (req, res) => {
-    res.json(storage.uploadTarget(req.userId!));
-  });
+  router.get(
+    '/upload-target',
+    auth,
+    handler(async (req, res) => {
+      await forbidDemo(req.userId!, DEMO_SAVE_MESSAGE);
+      res.json(storage.uploadTarget(req.userId!));
+    }),
+  );
 
   // Only used by the mongo storage driver; with Cloudinary the browser uploads to Cloudinary directly.
   router.post(
@@ -28,6 +34,7 @@ export function imagesRouter(auth: RequestHandler, storage: ImageStorage): Route
     raw({ type: ['image/png', 'image/webp', 'image/jpeg'], limit: MAX_BYTES }),
     handler(async (req, res) => {
       if (storage.driver !== 'mongo') throw new HttpError(400, 'Upload directly to the image CDN');
+      await forbidDemo(req.userId!, DEMO_SAVE_MESSAGE);
       const body = req.body as unknown;
       if (!Buffer.isBuffer(body) || body.length === 0) throw new HttpError(400, 'Send the image bytes as the request body');
       const type = sniffImageType(body);

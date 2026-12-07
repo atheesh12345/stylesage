@@ -13,8 +13,8 @@ function toValues(i: WardrobeItem): ItemFormValues {
   return { name, category, subType, colors, pattern, fabric, formality, warmth, description, price };
 }
 
-export function ItemSheet({ item, onClose, currency, readOnlyDelete }: {
-  item: WardrobeItem | null; onClose: () => void; currency: string; readOnlyDelete?: boolean;
+export function ItemSheet({ item, onClose, currency, readOnly }: {
+  item: WardrobeItem | null; onClose: () => void; currency: string; readOnly?: boolean;
 }) {
   const update = useUpdateItem();
   const del = useDeleteItem();
@@ -67,19 +67,25 @@ export function ItemSheet({ item, onClose, currency, readOnlyDelete }: {
             <div className="rounded-xl bg-surface-2 p-2"><dt className="text-[11px] text-muted">Last worn</dt><dd className="text-sm font-semibold">{item.lastWornAt ? new Date(item.lastWornAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : 'Never'}</dd></div>
             <div className="rounded-xl bg-surface-2 p-2"><dt className="text-[11px] text-muted">Cost / wear</dt><dd className="text-sm font-semibold">{cpw !== undefined ? formatMoney(cpw, currency) : '–'}</dd></div>
           </dl>
-          <button type="button" className="btn-ghost w-full" aria-pressed={item.favorite}
+          <button type="button" className="btn-ghost w-full" aria-pressed={item.favorite} disabled={readOnly}
             onClick={() => update.mutate({ id: item.id, favorite: !item.favorite })}>
             <Heart className={`size-4 ${item.favorite ? 'fill-rose-500 text-rose-500' : ''}`} /> {item.favorite ? 'Favourite' : 'Add to favourites'}
           </button>
           {item.tagSource === 'ai' && <p className="text-center text-xs text-muted">Originally tagged by AI</p>}
         </div>
         <div>
-          <ItemForm value={values} onChange={setValues} errors={errors} currency={currency} />
+          {item.description && <p className="mb-4 text-sm text-muted">{item.description}</p>}
+          <fieldset disabled={readOnly} className="disabled:opacity-80">
+            <ItemForm value={values} onChange={setValues} errors={errors} currency={currency} />
+          </fieldset>
           {errors.form && <p role="alert" className="field-error mt-4">{errors.form}</p>}
+          {readOnly ? (
+            <p className="mt-6 rounded-xl bg-surface-2 p-3 text-sm text-muted">Demo items are read-only. Create a free account to edit and tag your own clothes.</p>
+          ) : (
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <button className="btn-primary" disabled={!dirty || update.isPending} onClick={save}>{update.isPending ? 'Saving…' : 'Save changes'}</button>
             <span className="flex-1" />
-            {!readOnlyDelete && (confirming ? (
+            {(confirming ? (
               <>
                 <span className="text-sm text-muted">Delete for good?</span>
                 <button className="btn bg-red-600 text-white hover:bg-red-700" disabled={del.isPending} onClick={remove}>Delete</button>
@@ -89,6 +95,7 @@ export function ItemSheet({ item, onClose, currency, readOnlyDelete }: {
               <button className="btn-ghost text-red-600 dark:text-red-400" onClick={() => setConfirming(true)}><Trash2 className="size-4" /> Delete</button>
             ))}
           </div>
+          )}
         </div>
       </div>
     </Modal>

@@ -7,6 +7,7 @@ import { HttpError, handler, parseBody } from '../lib/http.js';
 import jwt from 'jsonwebtoken';
 import { AUTH_COOKIE, clearSessionCookie, requireAuth, setSessionCookie, signSession } from '../middleware/auth.js';
 import { User, toPublicUser } from '../models/User.js';
+import { ensureFreshDemo } from '../demo/seed.js';
 
 const BCRYPT_ROUNDS = 10;
 // Compared against when the email is unknown, so response time doesn't reveal which emails exist.
@@ -57,6 +58,19 @@ export function authRouter(config: Config): Router {
     }),
   );
 
+  /** One click into the shared demo wardrobe (only when DEMO_MODE is on). */
+  router.post(
+    '/demo',
+    credentialLimiter,
+    handler(async (_req, res) => {
+      if (!config.DEMO_MODE) throw new HttpError(404, 'Demo mode is off on this server');
+      const userId = await ensureFreshDemo();
+      const user = await User.findById(userId);
+      setSessionCookie(res, signSession(userId, config.JWT_SECRET), secure);
+      res.json({ user: toPublicUser(user!) });
+    }),
+  );
+
   router.post('/logout', (_req, res) => {
     clearSessionCookie(res, secure);
     res.status(204).end();
@@ -96,6 +110,10 @@ export function authRouter(config: Config): Router {
     auth,
     handler(async (req, res) => {
       const update = parseBody(profileUpdateSchema, req.body);
+      const current = await User.findById(req.userId).select('isDemo');
+      if (current?.isDemo && (update.name !== undefined || update.city !== undefined || update.currency !== undefined)) {
+        throw new HttpError(403, 'The demo profile is shared; only the avatar and preferences can be changed.');
+      }
       const user = await User.findByIdAndUpdate(req.userId, update, { returnDocument: 'after', runValidators: true });
       if (!user) throw new HttpError(401, 'Account no longer exists');
       res.json({ user: toPublicUser(user) });

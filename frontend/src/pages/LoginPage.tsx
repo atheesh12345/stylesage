@@ -4,6 +4,7 @@ import { loginSchema } from '@stylesage/shared';
 import { useLogin } from '../api/auth';
 import { ApiError } from '../api/client';
 import { AuthShell } from '../components/AuthShell';
+import { DemoButton } from '../components/DemoButton';
 import { validate, type FieldErrors } from '../lib/forms';
 
 export function LoginPage() {
@@ -46,6 +47,7 @@ export function LoginPage() {
           {login.isPending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      <DemoButton />
       <p className="mt-5 text-center text-sm text-muted">
         New here? <Link to="/signup" className="font-semibold text-brand-600 dark:text-brand-400">Create an account</Link>
       </p>
