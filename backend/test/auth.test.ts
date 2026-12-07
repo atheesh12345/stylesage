@@ -54,6 +54,14 @@ describe('auth', () => {
     await request(app).patch('/api/auth/me').set('Cookie', cookie).send({ freshnessDays: -1 }).expect(400);
   });
 
+  it('reports the session without erroring when signed out', async () => {
+    expect((await request(app).get('/api/auth/session').expect(200)).body).toEqual({ user: null });
+    const res = await request(app).post('/api/auth/signup').send(alice).expect(201);
+    const s = await request(app).get('/api/auth/session').set('Cookie', cookieFrom(res)).expect(200);
+    expect(s.body.user.email).toBe('alice@example.com');
+    await request(app).get('/api/auth/session').set('Cookie', 'ss_session=junk').expect(200);
+  });
+
   it('reports health', async () => {
     const res = await request(app).get('/api/health').expect(200);
     expect(res.body).toMatchObject({ ok: true, db: 'up' });

@@ -13,9 +13,11 @@ export const makeApp = (deps: AppDeps) => createApp(config, deps);
 export function useTestDb() {
   beforeAll(async () => {
     await connectDb();
+    await Promise.all(Object.values(mongoose.models).map((m) => m.createIndexes()));
   });
   beforeEach(async () => {
-    await mongoose.connection.db?.dropDatabase();
+    // Clear documents but keep indexes (unique email, user+date), like a real database.
+    await Promise.all(Object.values(mongoose.models).map((m) => m.deleteMany({})));
   });
   afterAll(async () => {
     await disconnectDb();

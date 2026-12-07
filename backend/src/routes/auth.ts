@@ -4,7 +4,8 @@ import rateLimit from 'express-rate-limit';
 import { loginSchema, profileUpdateSchema, signupSchema } from '@stylesage/shared';
 import type { Config } from '../config.js';
 import { HttpError, handler, parseBody } from '../lib/http.js';
-import { clearSessionCookie, requireAuth, setSessionCookie, signSession } from '../middleware/auth.js';
+import jwt from 'jsonwebtoken';
+import { AUTH_COOKIE, clearSessionCookie, requireAuth, setSessionCookie, signSession } from '../middleware/auth.js';
 import { User, toPublicUser } from '../models/User.js';
 
 const BCRYPT_ROUNDS = 10;
@@ -60,6 +61,25 @@ export function authRouter(config: Config): Router {
     clearSessionCookie(res, secure);
     res.status(204).end();
   });
+
+  /** Like /me but answers 200 with user=null when signed out, so the app's start-up check isn't a console error. */
+  router.get(
+    '/session',
+    handler(async (req, res) => {
+      const token: unknown = req.cookies?.[AUTH_COOKIE];
+      let userId: string | undefined;
+      if (typeof token === 'string') {
+        try {
+          const p = jwt.verify(token, config.JWT_SECRET);
+          if (typeof p !== 'string' && typeof p.sub === 'string') userId = p.sub;
+        } catch {
+          clearSessionCookie(res, secure);
+        }
+      }
+      const user = userId ? await User.findById(userId) : null;
+      res.json({ user: user ? toPublicUser(user) : null });
+    }),
+  );
 
   router.get(
     '/me',

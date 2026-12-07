@@ -2,7 +2,6 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useMe } from './api/auth';
 import { Layout } from './components/Layout';
-import { Placeholder } from './components/Placeholder';
 import { WakingBanner } from './components/WakingBanner';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -10,6 +9,7 @@ import { SignupPage } from './pages/SignupPage';
 import { WardrobePage } from './pages/WardrobePage';
 import { AddItemPage } from './pages/AddItemPage';
 import { OutfitsPage } from './pages/OutfitsPage';
+import { CalendarPage } from './pages/CalendarPage';
 
 function FullPageSpinner() {
   return (
@@ -51,7 +51,7 @@ export default function App() {
           <Route index element={<WardrobePage />} />
           <Route path="add" element={<AddItemPage />} />
           <Route path="outfits" element={<OutfitsPage />} />
-          <Route path="calendar" element={<Placeholder title="Calendar" milestone={6} text="A weekly view of what you wore, plus stats and forgotten clothes." />} />
+          <Route path="calendar" element={<CalendarPage />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

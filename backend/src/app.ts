@@ -13,16 +13,21 @@ import { authRouter } from './routes/auth.js';
 import { aiRouter } from './routes/ai.js';
 import { imagesRouter } from './routes/images.js';
 import { itemsRouter } from './routes/items.js';
+import { recommendationsRouter } from './routes/recommendations.js';
+import { statsRouter, wearRouter } from './routes/wear.js';
+import { WeatherService } from './services/weather.js';
 
 export interface AppDeps {
   ai?: LlmProvider | null;
   storage?: ImageStorage;
+  weather?: WeatherService;
 }
 
 export function createApp(config: Config, deps: AppDeps = {}) {
   const ai = deps.ai !== undefined ? deps.ai : createProvider(config);
   const storage = deps.storage ?? createStorage(config);
   const quota = new DailyQuota(config.AI_DAILY_CAP);
+  const weather = deps.weather ?? new WeatherService();
   const auth = requireAuth(config.JWT_SECRET);
 
   const app = express();
@@ -49,6 +54,9 @@ export function createApp(config: Config, deps: AppDeps = {}) {
   app.use('/api/ai', aiRouter(config, auth, ai, quota));
   app.use('/api/images', imagesRouter(auth, storage));
   app.use('/api/items', itemsRouter(config, auth, storage));
+  app.use('/api/wear', wearRouter(auth));
+  app.use('/api/stats', statsRouter(auth));
+  app.use('/api/recommendations', recommendationsRouter(config, auth, weather, ai, quota));
 
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'Not found')));
   app.use(errorHandler);
