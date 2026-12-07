@@ -9,6 +9,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { SignupPage } from './pages/SignupPage';
 import { WardrobePage } from './pages/WardrobePage';
 import { AddItemPage } from './pages/AddItemPage';
+import { OutfitsPage } from './pages/OutfitsPage';
 
 function FullPageSpinner() {
   return (
@@ -49,7 +50,7 @@ export default function App() {
         <Route element={<RequireAuth><Layout /></RequireAuth>}>
           <Route index element={<WardrobePage />} />
           <Route path="add" element={<AddItemPage />} />
-          <Route path="outfits" element={<Placeholder title="Outfits" milestone={5} text="Weather- and occasion-aware outfit picks with a transparent score breakdown." />} />
+          <Route path="outfits" element={<OutfitsPage />} />
           <Route path="calendar" element={<Placeholder title="Calendar" milestone={6} text="A weekly view of what you wore, plus stats and forgotten clothes." />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>
