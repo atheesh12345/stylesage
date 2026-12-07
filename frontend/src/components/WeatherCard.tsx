@@ -38,6 +38,9 @@ export function WeatherCard({ weather, note, onLocate, locating }: {
           {weather.location ? ` · ${weather.location}` : ''}
         </p>
       </div>
+      <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="self-end text-[10px] text-muted hover:underline">
+        Open-Meteo
+      </a>
     </div>
   );
 }
