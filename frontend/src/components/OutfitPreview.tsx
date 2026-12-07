@@ -7,13 +7,21 @@ import { slotsFor } from '../three/garmentShapes';
 // three.js + R3F (~250 kB gzip) load only when a preview is actually shown.
 const OutfitViewer = lazy(() => import('../three/OutfitViewer'));
 
+let webglSupport: boolean | undefined;
+
+/** Checked once per page: every probe creates a WebGL context, and browsers cap how many may exist. */
 function hasWebGL(): boolean {
-  try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
-  } catch {
-    return false;
+  if (webglSupport === undefined) {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+      webglSupport = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch {
+      webglSupport = false;
+    }
   }
+  return webglSupport;
 }
 
 class ViewerBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {

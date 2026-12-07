@@ -15,7 +15,20 @@ export function rgbToHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 }
 
+const hslCache = new Map<string, Hsl>();
+
+/** Memoised: the recommender converts the same few dozen wardrobe colours thousands of times. */
 export function hexToHsl(hex: string): Hsl {
+  let v = hslCache.get(hex);
+  if (!v) {
+    v = computeHsl(hex);
+    if (hslCache.size > 5000) hslCache.clear();
+    hslCache.set(hex, v);
+  }
+  return v;
+}
+
+function computeHsl(hex: string): Hsl {
   const [r, g, b] = hexToRgb(hex).map((v) => v / 255) as [number, number, number];
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
