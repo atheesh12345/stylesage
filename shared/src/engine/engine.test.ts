@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { colorRule, formalityRule, freshnessRule, lastWornMap, pairHarmony, patternRule, targetWarmth, weatherRule } from './rules.js';
-import { recommend, ruleExplanation, scoreOutfit } from './recommend.js';
+import { layerAllowed, recommend, ruleExplanation, scoreOutfit } from './recommend.js';
 import type { EngineInput, EngineItem, WeatherSnapshot } from './types.js';
 
 let n = 0;
@@ -204,5 +204,26 @@ describe('scoreOutfit', () => {
     );
     const sum = o.breakdown.reduce((t, c) => t + c.score * c.weight, 0);
     expect(o.score).toBeCloseTo(sum * 100, 0);
+  });
+
+  it('only adds a layer when weather or occasion calls for it, and never a blazer over ethnic wear', () => {
+    const tee = item({ id: 'tee', category: 'top', subType: 't-shirt', formality: 'casual', warmth: 2 });
+    const saree = item({ id: 'saree', category: 'dress', subType: 'saree', formality: 'ethnic', warmth: 2 });
+    const blazer = item({ id: 'blazer', category: 'outerwear', subType: 'blazer', formality: 'formal', warmth: 3 });
+    const shawl = item({ id: 'shawl', category: 'outerwear', subType: 'shawl', formality: 'ethnic', warmth: 3 });
+    const warm = { weather: weather(30), occasion: 'casual' as const };
+    expect(layerAllowed({ top: tee }, blazer, warm)).toBe(false);
+    expect(layerAllowed({ top: tee }, blazer, { weather: null, occasion: 'office' })).toBe(true);
+    expect(layerAllowed({ dress: saree }, blazer, { weather: weather(2), occasion: 'wedding' })).toBe(false);
+    expect(layerAllowed({ dress: saree }, shawl, { weather: null, occasion: 'wedding' })).toBe(true);
+    expect(layerAllowed({ top: tee }, shawl, { weather: weather(2), occasion: 'casual' })).toBe(true);
+  });
+
+  it('marks down a heavy top over a very light bottom', () => {
+    const sweater = item({ category: 'top', subType: 'sweater', warmth: 4 });
+    const shorts = item({ category: 'bottom', subType: 'shorts', warmth: 1 });
+    const chinos = item({ category: 'bottom', subType: 'chinos', warmth: 3 });
+    expect(weatherRule({ top: sweater, bottom: shorts }, null).score).toBeLessThan(weatherRule({ top: sweater, bottom: chinos }, null).score);
+    expect(weatherRule({ top: sweater, bottom: shorts }, weather(16)).score).toBeLessThan(weatherRule({ top: sweater, bottom: chinos }, weather(16)).score);
   });
 });

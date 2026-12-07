@@ -68,7 +68,7 @@ export function Mannequin({ spec, material }: { spec: BodySpec; material: THREE.
       {([1, -1] as const).map((side) => (
         <group key={side}>
           <ArmFrame spec={spec} side={side}>
-            <Ball r={ua.r0 * 1.15} material={material} />
+            <Ball r={ua.r0 * 1.03} material={material} />
             <Tube length={ua.length} r0={ua.r0} r1={ua.r1} material={material} />
             <Ball r={ua.r1} material={material} position={[0, -ua.length, 0]} />
             <Tube length={fa.length} r0={fa.r0} r1={fa.r1} material={material} y={-ua.length} />

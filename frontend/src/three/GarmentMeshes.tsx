@@ -33,7 +33,8 @@ function Sleeves({ spec, kind, offset, material }: { spec: BodySpec; kind: Garme
     <>
       {([1, -1] as const).map((side) => (
         <ArmFrame key={side} spec={spec} side={side}>
-          <Ball r={ua.r0 + offset * 0.8} material={material} position={[0, -0.004, 0]} scale={[1, 0.85, 1]} />
+          {/* just encloses the mannequin's shoulder joint (radius r0 × 1.03) so it can't poke through */}
+          <Ball r={ua.r0 * 1.03 + offset} material={material} />
           <Tube length={upper} r0={ua.r0 + offset} r1={kind === 'short' ? (ua.r0 + ua.r1) / 2 + offset * 1.3 : elbowR} material={material} />
           {kind === 'long' && <Tube length={fa.length - 0.01} r0={elbowR} r1={fa.r1 + offset * 1.6} material={material} y={-ua.length} />}
         </ArmFrame>

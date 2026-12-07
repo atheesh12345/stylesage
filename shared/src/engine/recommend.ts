@@ -1,4 +1,4 @@
-import { colorRule, formalityRule, freshnessRule, lastWornMap, patternRule, targetWarmth, weatherRule, OCCASION_FIT } from './rules.js';
+import { colorRule, formalityRule, freshnessRule, lastWornMap, outfitWarmth, patternRule, targetWarmth, weatherRule, OCCASION_FIT } from './rules.js';
 import type { ComponentKey, EngineInput, EngineItem, OutfitSlots, RankedOutfit, ScoreComponent } from './types.js';
 
 /** Weights of the rule components; they sum to 1 so the final score reads as a percentage. */
@@ -58,6 +58,25 @@ function unary(item: EngineItem, input: EngineInput): number {
   return fit * 0.6 + warmth * 0.4;
 }
 
+const TAILORED = /blazer|suit|waistcoat|tuxedo/;
+const STYLE_LAYER_OCCASIONS = new Set(['office', 'party', 'wedding']);
+
+/**
+ * A layer has to have a reason to be there: the weather needs the warmth, or the occasion calls for a
+ * tailored (or, over ethnic wear, an ethnic) layer. Otherwise any extra piece tends to nudge the
+ * averaged colour and freshness scores up, and every outfit would come with a jacket.
+ */
+export function layerAllowed(base: OutfitSlots, layer: EngineItem, input: Pick<EngineInput, 'weather' | 'occasion'>): boolean {
+  const core = [base.top, base.bottom, base.dress].filter(Boolean) as EngineItem[];
+  const ethnicBase = core.some((i) => i.formality === 'ethnic');
+  const tailored = TAILORED.test(layer.subType.toLowerCase());
+  if (ethnicBase && tailored) return false; // no blazer over a saree or kurta
+  const w = input.weather;
+  if (w && outfitWarmth(base) < targetWarmth(w.feelsLikeC) - 0.4) return true;
+  if (!STYLE_LAYER_OCCASIONS.has(input.occasion)) return false;
+  return ethnicBase ? layer.formality === 'ethnic' : tailored || layer.formality === 'formal';
+}
+
 function top<T>(xs: T[], by: (x: T) => number, n: number): T[] {
   return xs.length <= n ? xs : [...xs].sort((a, b) => by(b) - by(a)).slice(0, n);
 }
@@ -85,6 +104,7 @@ export function recommend(input: EngineInput): RankedOutfit[] {
     const base = baseScored.slots;
     let best = baseScored;
     for (const l of layers) {
+      if (!layerAllowed(base, l, input)) continue;
       const cand = scoreOutfit({ ...base, outerwear: l }, input, lastWorn);
       if (cand.score > best.score + 0.5) best = cand; // a layer must earn its place
     }
@@ -104,17 +124,20 @@ export function recommend(input: EngineInput): RankedOutfit[] {
   const usage = new Map<string, number>();
   const pool = scored.slice(0, 200);
   const coreOf = (o: RankedOutfit) => [o.slots.top, o.slots.bottom, o.slots.dress].filter(Boolean) as EngineItem[];
+  // A repeated layer costs half as much as a repeated core garment.
+  const weightOf = (o: RankedOutfit, it: EngineItem) => (it === o.slots.outerwear ? 0.5 : 1);
+  const variedOf = (o: RankedOutfit) => [...coreOf(o), ...(o.slots.outerwear ? [o.slots.outerwear] : [])];
   while (picked.length < limit && pool.length) {
     let bi = 0, bv = -Infinity;
     pool.forEach((o, i) => {
-      const v = o.score - coreOf(o).reduce((t, it) => t + (usage.get(it.id) ?? 0) * VARIETY_PENALTY, 0);
+      const v = o.score - variedOf(o).reduce((t, it) => t + (usage.get(it.id) ?? 0) * VARIETY_PENALTY * weightOf(o, it), 0);
       if (v > bv) { bv = v; bi = i; }
     });
     const chosen = pool.splice(bi, 1)[0]!;
-    const shared = coreOf(chosen).filter((it) => usage.has(it.id));
+    const shared = variedOf(chosen).filter((it) => usage.has(it.id));
     if (shared.length) chosen.variety = { penalty: Math.round((chosen.score - bv) * 10) / 10, sharedWith: shared.map((i) => i.name) };
     picked.push(chosen);
-    for (const it of coreOf(chosen)) usage.set(it.id, (usage.get(it.id) ?? 0) + 1);
+    for (const it of variedOf(chosen)) usage.set(it.id, (usage.get(it.id) ?? 0) + 1);
   }
   return picked;
 }

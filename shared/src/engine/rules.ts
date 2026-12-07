@@ -132,8 +132,17 @@ export function outfitWarmth(s: OutfitSlots): number {
 
 const OPEN_SHOES = /sandal|flip|slipper|heel|jutti|mojari/;
 
+/** A heavy top with a very light bottom (or the reverse) reads as two different seasons. */
+function warmthClash(s: OutfitSlots): boolean {
+  return !!s.top && !!s.bottom && Math.abs(s.top.warmth - s.bottom.warmth) >= 3;
+}
+
 export function weatherRule(s: OutfitSlots, w: WeatherSnapshot | null): RuleResult {
-  if (!w) return { score: 0.7, detail: 'No weather data, judged as mild' };
+  if (!w) {
+    return warmthClash(s)
+      ? { score: 0.5, detail: 'Top and bottom are for different seasons' }
+      : { score: 0.7, detail: 'No weather data, judged as mild' };
+  }
   const target = targetWarmth(w.feelsLikeC);
   const have = outfitWarmth(s);
   const gap = have - target;
@@ -143,6 +152,10 @@ export function weatherRule(s: OutfitSlots, w: WeatherSnapshot | null): RuleResu
   let detail = Math.abs(gap) < 0.6 ? `Good for ${Math.round(w.feelsLikeC)}°C` : gap > 0 ? `Warm for ${Math.round(w.feelsLikeC)}°C` : `Light for ${Math.round(w.feelsLikeC)}°C`;
   if (gap < -1.3) warnings.push('Might be too cold, add a layer');
   if (gap > 1.3) warnings.push('Might be too warm');
+  if (warmthClash(s)) {
+    score -= 0.2;
+    detail += '; top and bottom are for different seasons';
+  }
   if (w.precipProb >= 60) {
     if (s.shoes && OPEN_SHOES.test(s.shoes.subType.toLowerCase())) {
       score -= 0.2;

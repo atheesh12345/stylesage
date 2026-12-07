@@ -95,9 +95,10 @@ export function OutfitPreview({ items, body, className = '' }: {
         </div>
       </div>
       {mode === '3d' && (
-        <p className="pointer-events-none absolute inset-x-3 bottom-3 flex items-start gap-1.5 text-[11px] leading-snug text-muted">
+        <p className="pointer-events-none absolute bottom-2 left-2 right-2 flex w-fit items-start gap-1.5 rounded-lg bg-surface/85 px-2 py-1 text-[11px] leading-snug text-muted backdrop-blur-sm">
           <Info className="mt-px size-3.5 shrink-0" />
-          Stylised preview: your garments' colours and fabric mapped onto a mannequin, not a fit simulation. Drag to rotate.
+          <span><span className="sm:hidden">Stylised preview, not a fit simulation. Drag to rotate.</span>
+          <span className="hidden sm:inline">Stylised preview: your garments' colours and fabric mapped onto a mannequin, not a fit simulation. Drag to rotate.</span></span>
         </p>
       )}
     </div>
