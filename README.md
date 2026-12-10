@@ -46,7 +46,7 @@ flowchart LR
   UI -- "/api/* (Netlify proxy, same origin,<br/>httpOnly cookie)" --> Routes
   BG -- signed direct upload --> CDN[(Cloudinary)]
   Routes --> Engine
-  Routes --> AI --> Gemini[(Gemini 2.5 Flash)]
+  Routes --> AI --> Gemini[(Gemini Flash-Lite)]
   Routes --> WX --> OM[(Open-Meteo)]
   Routes --> DB[(MongoDB Atlas M0)]
 ```
@@ -64,7 +64,7 @@ frontend/  React 19 + Vite SPA, image pipeline, 3D viewer
 | 3D garments | Procedural lathe-built mannequin, garment shells textured from the user's photo | CC0 GLB avatars with rigged clothes; real cloth simulation or virtual try-on models | Works for *any* uploaded garment, adds no model downloads, runs on low-end phones. Labelled "stylised" in the UI because it is not a fit simulation. |
 | Background removal | In the browser (`@imgly/background-removal`, quantised ISNet) | Server-side rembg; a paid API | No GPU or RAM on a 512 MB free server, no cost, and the raw photo never leaves the device. Trade-off: about a 10 s first run while the model downloads, and the AGPL licence (see below). |
 | Recommender | Transparent rules first, LLM second (explains and may re-rank the top 3) | Pure LLM; collaborative filtering | Rules are fast (150 items in about 24 ms), testable and explainable. An LLM alone hallucinates item ids and costs a call every time. There are too few users for collaborative filtering. |
-| LLM access | OpenAI-compatible provider interface, Gemini 2.5 Flash by default | A single vendor SDK | Free tier with vision. Groq and OpenRouter swap in with an env var. Output is zod-validated with one retry. |
+| LLM access | OpenAI-compatible provider interface, Gemini Flash-Lite by default | A single vendor SDK | Free tier with vision. Groq and OpenRouter swap in with an env var. Output is zod-validated with one retry. |
 | Hosting | Netlify (SPA) + Render (API) + Atlas M0 + Cloudinary | One VPS; serverless functions | Everything on free tiers. Render sleeps, so the client has wake-up handling. |
 | Auth across hosts | Netlify proxies `/api/*` to Render (status 200 rewrite) and the session is an httpOnly `SameSite=Lax` cookie | A JWT in localStorage; cross-site `SameSite=None` cookies | The token can't be read by JavaScript, and it isn't affected by third-party-cookie blocking. No CORS in production. |
 | Images | Cloudinary signed direct uploads (SDK-free SHA-1 signing); falls back to MongoDB | Uploading through the API | Keeps image bytes off the small API instance. The fallback lets the app run with zero accounts. |

@@ -99,7 +99,7 @@ describe('provider config', () => {
   it('is off without a key and uses Gemini presets with one', () => {
     expect(createProvider(config)).toBeNull();
     const p = createProvider({ ...config, AI_API_KEY: 'k' });
-    expect(p).toMatchObject({ name: 'gemini', model: 'gemini-2.5-flash' });
+    expect(p).toMatchObject({ name: 'gemini', model: 'gemini-flash-lite-latest' });
   });
 
   it('sends an OpenAI-compatible request and maps 429 to a quota error', async () => {

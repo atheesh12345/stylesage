@@ -69,6 +69,7 @@ ${top.map(describe).join('\n')}
 Act as a friendly personal stylist. Re-rank these ${top.length} outfits for this occasion and weather (you may keep the order), and for each write:
 - "explanation": 1-2 sentences, max 45 words, why it works today (mention colours, occasion fit or weather; be specific, no generic filler)
 - "tip": optional styling tip, max 15 words (e.g. roll the sleeves, tuck in, add a belt)
+Each outfit is exactly the items listed for it. Never mention a garment that is not in that outfit's own list, and never borrow pieces from another outfit.
 Reply with JSON only: {"picks":[{"id":"<id exactly as given>","explanation":"...","tip":"..."}]} with the best outfit first.`;
   try {
     quota.take();

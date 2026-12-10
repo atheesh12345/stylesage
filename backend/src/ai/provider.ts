@@ -26,7 +26,7 @@ export class AiError extends Error {
 
 const PRESETS: Record<string, { baseUrl: string; model: string }> = {
   // Google's OpenAI-compatible endpoint; supports image inputs.
-  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.5-flash' },
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-flash-lite-latest' },
   groq: { baseUrl: 'https://api.groq.com/openai/v1', model: 'meta-llama/llama-4-scout-17b-16e-instruct' },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', model: 'google/gemini-2.5-flash' },
 };
