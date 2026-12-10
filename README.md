@@ -1,10 +1,11 @@
 # StyleSage
+n[![CI](https://github.com/atheesh12345/stylesage/actions/workflows/ci.yml/badge.svg)](https://github.com/atheesh12345/stylesage/actions/workflows/ci.yml)
 
 **An AI wardrobe organiser that photographs, tags and styles your own clothes, then shows the outfit on a 3D mannequin.**
 
 Snap a photo of a garment. The background is removed in your browser, a vision model tags it (category, colours, pattern, fabric, formality, warmth), and you review every tag before saving. Each morning StyleSage suggests outfits from *your* wardrobe for the weather and the occasion, explains its picks, and avoids what you wore recently.
 
-**Live demo:** _coming soon_ (link to be added after deploy). Click **Explore the demo wardrobe** on the sign-in page: 24 sample items and two weeks of history, no sign-up needed.
+**Live demo: [stylesage1.netlify.app](https://stylesage1.netlify.app)** — click **Explore the demo wardrobe** on the sign-in page: 24 sample items and two weeks of history, no sign-up needed. The API runs on a free server that sleeps when idle, so the first load can take up to a minute while it wakes up.
 
 > _Demo GIF placeholder: upload → cut-out → AI tags → outfit in 3D (`docs/demo.gif`)_
 

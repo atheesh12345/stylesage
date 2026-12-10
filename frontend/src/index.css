@@ -83,3 +83,10 @@ body {
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
+
+/* Netlify's free-plan badge is fixed bottom-right; on phones lift it above the bottom tab bar instead of covering it. */
+@media (max-width: 767px) {
+  #nl-badge-frame {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom)) !important;
+  }
+}
